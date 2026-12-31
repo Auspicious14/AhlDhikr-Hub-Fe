@@ -1,80 +1,50 @@
-import React from "react";
+import Link from "next/link";
 import Head from "next/head";
-import { useRouter } from "next/router";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
+import { Bookmark, BookmarkCheck, MessageCircleQuestion } from "lucide-react";
+import { toast } from "sonner";
+import { AiNotice, AnswerBody } from "@/components/AnswerBody";
+import { Badge } from "@/components/Badge";
+import { Button, buttonVariants } from "@/components/Button";
+import { PageLayout } from "@/components/layout/PageLayout";
+import { SourceList } from "@/components/sources/SourceList";
+import { toJsonLd, toPlainText } from "@/lib/text";
+import { useMyDhikr } from "../my-dhikr/context";
 import Breadcrumbs from "./components/Breadcrumbs";
 import ShareButtons from "./components/ShareButtons";
-import EvidenceSidebar from "./components/EvidenceSidebar";
-import { toast } from "sonner";
-import { Bookmark, Check } from "lucide-react";
-import { Button } from "@/components/Button";
-import { useMyDhikr } from "../my-dhikr/context";
-import { SavedAnswer } from "../my-dhikr/model";
 import { Answer } from "./model";
 
-interface AnswerPageProps {
-  answer: Answer;
-}
-
-const AnswerPage = ({ answer }: AnswerPageProps) => {
-  const router = useRouter();
+const AnswerPage = ({ answer, answerHtml }: { answer: Answer; answerHtml: string }) => {
   const { saveAnswer, removeAnswer, isSaved } = useMyDhikr();
+  const saved = isSaved(answer.slug);
 
-  const alreadySaved = isSaved(answer.slug);
-
-  const handleSaveToggle = () => {
-    const answerToSave: SavedAnswer = {
-      slug: answer.slug,
-      question: answer.question,
-      answerSnippet: answer.answerSnippet,
-      source: answer.source,
-      category: answer.category,
-    };
-
-    if (alreadySaved) {
-      removeAnswer(answerToSave.slug);
-      toast.error("Removed from My Dhikr.", {
-        style: {
-          background: "#1c1c1c",
-          color: "#f5f0e6",
-          border: "1px solid #D4AF37",
-        },
-      });
-    } else {
-      saveAnswer(answerToSave);
-      toast.success("Saved to My Dhikr!", {
-        style: {
-          background: "#1c1c1c",
-          color: "#f5f0e6",
-          border: "1px solid #1A5F3A",
-        },
-      });
+  const toggleSaved = () => {
+    if (saved) {
+      removeAnswer(answer.slug);
+      toast("Removed from My Dhikr.");
+      return;
     }
+    const { slug, question, answerSnippet, source, category } = answer;
+    saveAnswer({ slug, question, answerSnippet, source, category });
+    toast.success("Saved to My Dhikr.");
   };
 
   return (
-    <div className="bg-brand-dark min-h-screen">
+    <PageLayout
+      title={`${answer.question} - AhlDhikr Hub`}
+      description={`The answer to the question: ${answer.question}, with sources from the Quran and Sunnah.`}
+    >
       <Head>
-        <title>{answer.question} - AhlDhikr Hub</title>
-        <meta
-          name="description"
-          content={`The answer to the question: ${answer.question}, with sources from the Quran and Sunnah.`}
-        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
+            __html: toJsonLd({
               "@context": "https://schema.org",
               "@type": "FAQPage",
               mainEntity: [
                 {
                   "@type": "Question",
                   name: answer.question,
-                  acceptedAnswer: {
-                    "@type": "Answer",
-                    text: answer.answer.replace(/<[^>]*>?/gm, ""),
-                  },
+                  acceptedAnswer: { "@type": "Answer", text: toPlainText(answer.answer) },
                 },
               ],
             }),
@@ -82,46 +52,36 @@ const AnswerPage = ({ answer }: AnswerPageProps) => {
         />
       </Head>
 
-      <Header />
+      <Breadcrumbs question={answer.question} />
 
-      <main className="container mx-auto px-4 py-12">
-        <Breadcrumbs question={answer.question} />
-        <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-12">
-          {/* Main Answer Content */}
-          <div className="lg:col-span-8 bg-emerald-500/5 border border-emerald-500/20 rounded-card p-8">
-            <h1 className="text-3xl lg:text-4xl font-bold font-heading text-beige-100 mb-6">
-              {answer.question}
-            </h1>
-            <div
-              className="prose prose-invert max-w-none text-beige-100/80 prose-p:text-lg prose-p:leading-relaxed prose-blockquote:border-l-gold-500 prose-strong:text-gold-500"
-              dangerouslySetInnerHTML={{ __html: answer.answer }}
-            />
-            <hr className="my-8 border-emerald-500/20" />
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-              <Button
-                onClick={handleSaveToggle}
-                variant={alreadySaved ? "secondary" : "default"}
-                size="lg"
-              >
-                {alreadySaved ? (
-                  <Check className="mr-2 h-5 w-5" />
-                ) : (
-                  <Bookmark className="mr-2 h-5 w-5" />
-                )}
-                {alreadySaved ? "Saved to My Dhikr" : "Save to My Dhikr"}
-              </Button>
-              <ShareButtons question={answer.question} />
-            </div>
+      <div className="mt-8 grid items-start gap-12 lg:grid-cols-12">
+        <article className="lg:col-span-7">
+          {answer.category && <Badge variant="accent">{answer.category}</Badge>}
+          <h1 className="mt-3 text-balance text-3xl sm:text-4xl">{answer.question}</h1>
+          <div className="mt-6">
+            <AnswerBody html={answerHtml} />
           </div>
+          <div className="mt-8">
+            <AiNotice />
+          </div>
+          <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-line pt-6">
+            <Button variant="secondary" onClick={toggleSaved} aria-pressed={saved}>
+              {saved ? <BookmarkCheck className="h-4 w-4 text-accent-text" aria-hidden /> : <Bookmark className="h-4 w-4" aria-hidden />}
+              {saved ? "Saved" : "Save"}
+            </Button>
+            <ShareButtons question={answer.question} />
+            <Link href="/ask" className={buttonVariants({ variant: "accent", className: "sm:ms-auto" })}>
+              <MessageCircleQuestion className="h-4 w-4" aria-hidden />
+              Ask another question
+            </Link>
+          </div>
+        </article>
 
-          {/* Sidebar */}
-          <div className="lg:col-span-4">
-            <EvidenceSidebar sources={answer.sources} />
-          </div>
-        </div>
-      </main>
-      <Footer />
-    </div>
+        <aside className="lg:col-span-5">
+          <SourceList sources={answer.sources ?? []} />
+        </aside>
+      </div>
+    </PageLayout>
   );
 };
 

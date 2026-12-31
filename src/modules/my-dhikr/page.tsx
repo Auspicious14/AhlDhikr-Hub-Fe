@@ -1,98 +1,80 @@
-import React, { useState } from 'react';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
-import SavedAnswerCard from './components/SavedAnswerCard';
-import FilterControls from './components/FilterControls';
-import { XCircle, Bookmark } from 'lucide-react';
-import Head from 'next/head';
-import { useMyDhikr } from './context';
-import { Button } from '@/components/Button';
-import { useRouter } from 'next/router';
+import { useState } from "react";
+import Link from "next/link";
+import { Bookmark, Search, SearchX } from "lucide-react";
+import { buttonVariants } from "@/components/Button";
+import { Chip } from "@/components/Chip";
+import { EmptyState } from "@/components/EmptyState";
+import { Input } from "@/components/Input";
+import { PageLayout } from "@/components/layout/PageLayout";
+import { PageHeading } from "@/components/PageHeading";
+import { toPlainText } from "@/lib/text";
+import SavedAnswerCard from "./components/SavedAnswerCard";
+import { useMyDhikr } from "./context";
 
 const MyDhikrPage = () => {
-  const { savedAnswers } = useMyDhikr();
-  const [searchQuery, setSearchQuery] = useState('');
-  const [activeCategory, setActiveCategory] = useState<string | null>(null);
-  const router = useRouter();
+  const { savedAnswers, isLoaded } = useMyDhikr();
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<string | null>(null);
 
-  const allCategories = ['All', ...Array.from(new Set(savedAnswers.map(a => a.category)))];
-
-  const handleFilterChange = (category: string) => {
-    setActiveCategory(category === 'All' ? null : category);
-  };
-
-  const filteredAnswers = savedAnswers.filter(answer => {
-    const searchMatch = answer.question.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                        answer.answerSnippet.toLowerCase().includes(searchQuery.toLowerCase());
-    const categoryMatch = !activeCategory || answer.category === activeCategory;
-    return searchMatch && categoryMatch;
-  });
+  const categories = Array.from(new Set(savedAnswers.map((a) => a.category))).filter(Boolean);
+  // A category disappears when its last answer is removed; fall back to "All".
+  const activeCategory = category && categories.includes(category) ? category : null;
+  const needle = query.trim().toLowerCase();
+  const results = savedAnswers.filter(
+    (a) =>
+      (!activeCategory || a.category === activeCategory) &&
+      `${a.question} ${toPlainText(a.answerSnippet)}`.toLowerCase().includes(needle)
+  );
 
   return (
-    <div className="bg-brand-dark min-h-screen flex flex-col">
-      <Head>
-        <title>My Dhikr - Saved Answers - AhlDhikr Hub</title>
-        <meta name="description" content="Review and manage your saved answers from AhlDhikr Hub. Filter by category or search for specific questions." />
-      </Head>
-      <Header />
-      <main className="flex-grow container mx-auto px-4 py-12">
-        <div className="text-center mb-12">
-            <h1 className="text-4xl lg:text-5xl font-bold font-heading text-beige-100">My Dhikr</h1>
-            <p className="text-lg text-beige-100/70 mt-4 max-w-2xl mx-auto">Your personal collection of saved answers for reflection and review.</p>
-        </div>
+    <PageLayout title="My Dhikr - Saved Answers - AhlDhikr Hub" description="Review and manage your saved answers.">
+      <PageHeading title="My Dhikr" description="Your saved answers, for reflection and review." />
 
-        {/* Search and Filter Section */}
-        {savedAnswers.length > 0 && (
-          <FilterControls
-            searchQuery={searchQuery}
-            setSearchQuery={setSearchQuery}
-            categories={allCategories}
-            activeCategory={activeCategory || 'All'}
-            onFilterChange={handleFilterChange}
-          />
-        )}
+      {!isLoaded ? (
+        <p className="text-fg-muted">Loading...</p>
+      ) : savedAnswers.length === 0 ? (
+        <EmptyState
+          icon={Bookmark}
+          title="Your Dhikr is empty"
+          description="Save an answer and it will appear here."
+          action={<Link href="/ask" className={buttonVariants({ variant: "accent" })}>Ask a Question</Link>}
+        />
+      ) : (
+        <>
+          <div className="relative">
+            <Search className="pointer-events-none absolute start-4 top-1/2 h-5 w-5 -translate-y-1/2 text-fg-muted" aria-hidden />
+            <Input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search your saved answers..."
+              aria-label="Search your saved answers"
+              className="ps-12"
+            />
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Filter by category">
+            <Chip selected={!activeCategory} onClick={() => setCategory(null)}>All</Chip>
+            {categories.map((c) => (
+              <Chip key={c} selected={activeCategory === c} onClick={() => setCategory(c)}>{c}</Chip>
+            ))}
+          </div>
 
-        {/* Answers Grid */}
-        {filteredAnswers.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-12">
-                {filteredAnswers.map((item) => (
-                    <SavedAnswerCard
-                        key={item.slug}
-                        slug={item.slug}
-                        question={item.question}
-                        answerSnippet={item.answerSnippet}
-                        source={item.source}
-                        category={item.category}
-                    />
+          <div className="mt-8">
+            {results.length === 0 ? (
+              <EmptyState icon={SearchX} title="No matches found" description="Try a different search or category." />
+            ) : (
+              <ul className="grid gap-4 md:grid-cols-2">
+                {results.map((item) => (
+                  <li key={item.slug}>
+                    <SavedAnswerCard answer={item} />
+                  </li>
                 ))}
-            </div>
-        ) : (
-            <div className="text-center py-20">
-                {savedAnswers.length === 0 ? (
-                    <>
-                        <Bookmark className="mx-auto h-20 w-20 text-emerald-500/30" />
-                        <h2 className="mt-6 text-3xl font-bold font-heading text-beige-100">Your Dhikr is Empty</h2>
-                        <p className="mt-4 text-lg text-beige-100/60">
-                            You haven't saved any answers yet. Start exploring and save answers to review them here.
-                        </p>
-                        <div className="mt-8">
-                            <Button onClick={() => router.push('/ask')} size="lg">Ask a Question</Button>
-                        </div>
-                    </>
-                ) : (
-                    <>
-                        <XCircle className="mx-auto h-20 w-20 text-red-500/50" />
-                        <h2 className="mt-6 text-3xl font-bold font-heading text-beige-100">No Matches Found</h2>
-                        <p className="mt-4 text-lg text-beige-100/60">
-                            Try adjusting your search or filter criteria.
-                        </p>
-                    </>
-                )}
-            </div>
-        )}
-      </main>
-      <Footer />
-    </div>
+              </ul>
+            )}
+          </div>
+        </>
+      )}
+    </PageLayout>
   );
 };
 

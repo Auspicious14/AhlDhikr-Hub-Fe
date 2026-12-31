@@ -1,76 +1,88 @@
-import Link from 'next/link';
-import { Twitter, Instagram, Facebook } from 'lucide-react';
+import Link from "next/link";
+import { Facebook, Instagram, Twitter } from "lucide-react";
 
-const FooterLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
-    <li>
-        <Link href={href} className="text-beige-100/70 hover:text-gold-500 transition-colors duration-300">
-            {children}
-        </Link>
-    </li>
-);
+const COLUMNS = [
+  {
+    title: "Sitemap",
+    links: [
+      { href: "/", label: "Home" },
+      { href: "/ask", label: "Ask a Question" },
+      { href: "/my-dhikr", label: "My Dhikr" },
+      { href: "/#how-it-works", label: "How It Works" },
+    ],
+  },
+  {
+    title: "Resources",
+    links: [
+      { href: "/about", label: "About Us" },
+      { href: "/contact", label: "Contact" },
+      { href: "/privacy", label: "Privacy Policy" },
+      { href: "/terms", label: "Terms of Service" },
+    ],
+  },
+];
 
-const SocialLink = ({ href, icon }: { href: string; icon: React.ReactNode }) => (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="text-beige-100/70 hover:text-gold-500 transition-colors duration-300">
-        {icon}
-    </a>
-);
+const SOCIALS = [
+  { href: "https://twitter.com", label: "Twitter", Icon: Twitter },
+  { href: "https://facebook.com", label: "Facebook", Icon: Facebook },
+  { href: "https://instagram.com", label: "Instagram", Icon: Instagram },
+];
 
-const Footer = () => {
-  return (
-    <footer className="bg-brand-dark border-t border-emerald-500/20">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-
-          <div className="lg:col-span-4">
-            <div className="flex items-center space-x-3">
-              <img src="/logo.svg" alt="AhlDhikr Hub Logo" className="h-10 w-auto" />
-              <span className="text-2xl font-bold font-heading text-beige-100">AhlDhikr Hub</span>
-            </div>
-            <p className="mt-4 text-beige-100/70 max-w-sm">
-              An Islamic Q&A platform where users can ask any faith-related question and get answers sourced directly from the Quran & Sahih Hadith.
-            </p>
+const Footer = () => (
+  <footer className="border-t border-line bg-surface text-fg">
+    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+      <div className="grid grid-cols-2 gap-10 lg:grid-cols-12">
+        <div className="col-span-2 lg:col-span-5">
+          <div className="flex items-center gap-3">
+            <img src="/logo.svg" alt="" width={36} height={36} />
+            <span className="font-heading text-xl font-bold">AhlDhikr Hub</span>
           </div>
-
-          <div className="lg:col-span-2">
-            <h4 className="font-bold text-lg text-gold-500 font-heading">Sitemap</h4>
-            <ul className="mt-4 space-y-3">
-              <FooterLink href="/">Home</FooterLink>
-              <FooterLink href="/ask">Ask a Question</FooterLink>
-              <FooterLink href="/my-dhikr">My Dhikr</FooterLink>
-              <FooterLink href="/#how-it-works">How It Works</FooterLink>
-            </ul>
-          </div>
-
-          <div className="lg:col-span-2">
-            <h4 className="font-bold text-lg text-gold-500 font-heading">Resources</h4>
-            <ul className="mt-4 space-y-3">
-              <FooterLink href="/about">About Us</FooterLink>
-              <FooterLink href="/contact">Contact</FooterLink>
-              <FooterLink href="/privacy">Privacy Policy</FooterLink>
-              <FooterLink href="/terms">Terms of Service</FooterLink>
-            </ul>
-          </div>
-
-          <div className="lg:col-span-4">
-            <h4 className="font-bold text-lg text-gold-500 font-heading">Connect With Us</h4>
-            <p className="mt-4 text-beige-100/70">
-              Follow us on our social media channels to stay updated.
-            </p>
-            <div className="mt-6 flex space-x-6">
-                <SocialLink href="https://twitter.com" icon={<Twitter size={24} />} />
-                <SocialLink href="https://facebook.com" icon={<Facebook size={24} />} />
-                <SocialLink href="https://instagram.com" icon={<Instagram size={24} />} />
-            </div>
-          </div>
-
+          <p className="mt-4 max-w-sm text-sm leading-relaxed text-fg-muted">
+            An Islamic Q&amp;A platform where users can ask any faith-related question and get answers
+            sourced directly from the Quran &amp; Sahih Hadith.
+          </p>
         </div>
 
-        <div className="mt-16 border-t border-emerald-500/20 pt-8 text-center text-beige-100/60">
-          <p>&copy; {new Date().getFullYear()} AhlDhikr Hub. All Rights Reserved.</p>
+        {COLUMNS.map((column) => (
+          <nav key={column.title} aria-label={column.title} className="lg:col-span-2">
+            <h2 className="font-sans text-sm font-semibold">{column.title}</h2>
+            <ul className="mt-4 space-y-3 text-sm">
+              {column.links.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="text-fg-muted transition-colors hover:text-accent-text">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+
+        <div className="col-span-2 lg:col-span-3">
+          <h2 className="font-sans text-sm font-semibold">Connect With Us</h2>
+          <ul className="mt-4 flex gap-2">
+            {SOCIALS.map(({ href, label, Icon }) => (
+              <li key={label}>
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className="flex h-11 w-11 items-center justify-center rounded-button border border-line text-fg-muted transition-colors hover:border-accent/60 hover:text-accent-text"
+                >
+                  <Icon className="h-5 w-5" aria-hidden />
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
-    </footer>
-  );
-};
+
+      <p className="mt-10 border-t border-line pt-6 text-sm text-fg-muted">
+        &copy; {new Date().getFullYear()} AhlDhikr Hub. All Rights Reserved.
+      </p>
+    </div>
+  </footer>
+);
 
 export default Footer;

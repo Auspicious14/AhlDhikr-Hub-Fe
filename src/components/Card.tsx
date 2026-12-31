@@ -1,54 +1,31 @@
-import React from 'react';
-import { cva, type VariantProps } from 'class-variance-authority';
+import React from "react";
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "@/lib/cn";
 
-const cardVariants = cva(
-  'rounded-lg shadow-lg p-6',
-  {
-    variants: {
-      variant: {
-        default: 'bg-white',
-        transparent: 'bg-transparent shadow-none',
-        bordered: 'border-2 border-transparent hover:border-brand-primary',
-        flat: 'shadow-none border border-gray-200 dark:border-gray-700',
-      },
+const cardVariants = cva("rounded-card border border-line", {
+  variants: {
+    variant: {
+      default: "bg-surface shadow-card dark:shadow-none",
+      flat: "bg-surface",
+      muted: "bg-surface-raised",
+      interactive:
+        "bg-surface shadow-card transition hover:-translate-y-0.5 hover:border-accent/60 hover:shadow-lift dark:shadow-none dark:hover:shadow-none",
     },
-    defaultVariants: {
-      variant: 'default',
-    },
-  }
-);
+    padding: { none: "", sm: "p-4", default: "p-6", lg: "p-8" },
+  },
+  defaultVariants: { variant: "default", padding: "default" },
+});
 
 export interface CardProps
   extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof cardVariants> {
-  hover?: boolean; // ✅ Explicitly declare hover as boolean
-}
+    VariantProps<typeof cardVariants> {}
 
-const Card: React.FC<CardProps> = ({
-  children,
-  className = '',
-  variant = 'default',
-  hover = false,
-  onClick,
-  ...props
-}) => {
-  const baseStyles =
-    'bg-white dark:bg-gray-800 rounded-card shadow-soft transition-all duration-300';
-  
-  const hoverStyles = hover
-    ? 'hover:shadow-medium hover:-translate-y-1 cursor-pointer'
-    : '';
-  const clickable = onClick ? 'cursor-pointer' : '';
+/** A surface. To make one clickable, wrap it in a link or button. */
+const Card = React.forwardRef<HTMLDivElement, CardProps>(
+  ({ className, variant, padding, ...props }, ref) => (
+    <div ref={ref} className={cn(cardVariants({ variant, padding }), className)} {...props} />
+  )
+);
+Card.displayName = "Card";
 
-  return (
-    <div
-      onClick={onClick}
-      className={`${baseStyles} ${cardVariants({ variant })} ${hoverStyles} ${clickable} ${className}`}
-      {...props}
-    >
-      {children}
-    </div>
-  );
-};
-
-export { Card };
+export { Card, cardVariants };

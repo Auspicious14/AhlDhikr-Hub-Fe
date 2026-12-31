@@ -1,34 +1,19 @@
 import "@/styles/globals.css";
 import type { AppProps } from "next/app";
-import { GlobalProvider } from "@/lib/GlobalProvider";
-import { ThemeProvider } from "next-themes";
-import { Lora, Playfair_Display } from "next/font/google";
-import { FontProvider, useFont } from "@/modules/settings/font-context";
-import { ReactNode, useState } from "react";
+import { Amiri, Inter, Playfair_Display } from "next/font/google";
+import { useState } from "react";
+import { ThemeProvider, useTheme } from "next-themes";
 import { Toaster } from "sonner";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { GlobalProvider } from "@/lib/GlobalProvider";
 
-const lora = Lora({
-  subsets: ["latin"],
-  variable: "--font-lora",
-});
+const inter = Inter({ subsets: ["latin"] });
+const playfair = Playfair_Display({ subsets: ["latin"] });
+const amiri = Amiri({ subsets: ["arabic", "latin"], weight: ["400", "700"] });
 
-const playfairDisplay = Playfair_Display({
-  subsets: ["latin"],
-  variable: "--font-playfair-display",
-});
-
-const AppWrapper = ({ children }: { children: ReactNode }) => {
-  const { font } = useFont();
-  return (
-    <div
-      className={`${lora.variable} ${playfairDisplay.variable} ${
-        font === "lora" ? "font-sans" : "font-serif"
-      }`}
-    >
-      {children}
-    </div>
-  );
+const ThemedToaster = () => {
+  const { resolvedTheme } = useTheme();
+  return <Toaster theme={resolvedTheme === "dark" ? "dark" : "light"} richColors position="top-center" />;
 };
 
 export default function App({ Component, pageProps }: AppProps) {
@@ -44,17 +29,21 @@ export default function App({ Component, pageProps }: AppProps) {
   );
 
   return (
-    <FontProvider>
-      <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-        <QueryClientProvider client={queryClient}>
-          <AppWrapper>
-            <GlobalProvider>
-              <Toaster richColors position="top-center" />
-              <Component {...pageProps} />
-            </GlobalProvider>
-          </AppWrapper>
-        </QueryClientProvider>
-      </ThemeProvider>
-    </FontProvider>
+    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+      {/* Set on :root so portals (modals, toasts) get the fonts too. */}
+      <style jsx global>{`
+        :root {
+          --font-inter: ${inter.style.fontFamily};
+          --font-playfair: ${playfair.style.fontFamily};
+          --font-amiri: ${amiri.style.fontFamily};
+        }
+      `}</style>
+      <QueryClientProvider client={queryClient}>
+        <GlobalProvider>
+          <ThemedToaster />
+          <Component {...pageProps} />
+        </GlobalProvider>
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 }

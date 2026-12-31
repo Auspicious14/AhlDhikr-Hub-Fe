@@ -10,6 +10,7 @@ import apiClient from "@/lib/apiClient";
 import { toast } from "sonner";
 import { Source } from "../answer/model";
 import { useQueryClient } from "@tanstack/react-query";
+import { getCookie } from "@/lib/cookies";
 
 interface AskContextType {
   isThinking: boolean;
@@ -85,10 +86,7 @@ export const AskProvider = ({ children }: { children: ReactNode }) => {
       setIsThinking(true);
 
       try {
-        const token =
-          typeof window !== "undefined"
-            ? localStorage.getItem("authToken")
-            : null;
+        const token = getCookie("auth_token");
         const url = apiClient.getUri({ url: "/ask-stream" });
 
         const response = await fetch(url, {
@@ -102,7 +100,6 @@ export const AskProvider = ({ children }: { children: ReactNode }) => {
 
         if (response.status === 401) {
           if (typeof window !== "undefined") {
-            localStorage.removeItem("authToken");
             toast.error("Session expired. Please login again.");
           }
           throw new Error("Session expired. Please login again.");

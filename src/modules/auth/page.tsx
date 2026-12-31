@@ -1,19 +1,18 @@
-import { useState } from 'react';
-import { LoginForm } from './components/LoginForm';
-import { SignupForm } from './components/SignupForm';
+import { useState } from "react";
+import { PageLayout } from "@/components/layout/PageLayout";
+import { LoginForm } from "./components/LoginForm";
+import { SignupForm } from "./components/SignupForm";
 
 export const AuthPage = () => {
-  const [isLogin, setIsLogin] = useState<boolean>(true);
+  const [isLogin, setIsLogin] = useState(true);
 
   return (
-    <div className="min-h-screen gradient-bg flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="w-full max-w-md">
-        {isLogin ? (
-          <LoginForm onSwitchToRegister={() => setIsLogin(false)} />
-        ) : (
-          <SignupForm onSwitchToLogin={() => setIsLogin(true)} />
-        )}
-      </div>
-    </div>
+    <PageLayout title={`${isLogin ? "Sign in" : "Create account"} - AhlDhikr Hub`} className="max-w-md">
+      {isLogin ? (
+        <LoginForm onSwitchToRegister={() => setIsLogin(false)} />
+      ) : (
+        <SignupForm onSwitchToLogin={() => setIsLogin(true)} />
+      )}
+    </PageLayout>
   );
 };

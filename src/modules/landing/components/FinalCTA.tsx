@@ -1,28 +1,16 @@
-import Link from 'next/link';
-import { Button } from '@/components/Button';
+import Link from "next/link";
+import { buttonVariants } from "@/components/Button";
 
-const FinalCTA = () => {
-  return (
-    <section id="cta" className="relative py-20 bg-brand-dark overflow-hidden">
-        {/* Background decorative elements */}
-        <div className="absolute inset-0 bg-[url('/geometric-pattern.svg')] opacity-5"></div>
-        <div className="absolute -top-24 -right-24 w-72 h-72 bg-gold-500/10 rounded-full filter blur-3xl"></div>
-
-      <div className="container mx-auto px-4 text-center relative z-10">
-        <h2 className="text-4xl font-bold font-heading text-beige-100">
-          Begin Your Journey to Clarity
-        </h2>
-        <p className="mt-4 text-lg text-beige-100/80 max-w-2xl mx-auto">
-          Take the first step towards seeking knowledge. Get your answers from the most authentic sources in Islam.
-        </p>
-        <div className="mt-8">
-          <Link href="/ask">
-            <Button size="lg" variant="default">Ask Your First Question</Button>
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
-};
+const FinalCTA = () => (
+  <section id="cta" className="rounded-3xl bg-primary px-6 py-14 text-center text-primary-fg">
+    <h2 className="text-3xl sm:text-4xl">Ready to Find Clarity?</h2>
+    <p className="mx-auto mt-3 max-w-md text-primary-fg/85">
+      Ask your first question and see the sources behind the answer.
+    </p>
+    <Link href="/ask" className={buttonVariants({ variant: "accent", size: "lg", className: "mt-7" })}>
+      Ask Your First Question
+    </Link>
+  </section>
+);
 
 export default FinalCTA;
