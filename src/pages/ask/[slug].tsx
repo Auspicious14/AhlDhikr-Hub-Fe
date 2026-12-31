@@ -1,9 +1,11 @@
 import AnswerPage from "@/modules/answer/page";
 import { Answer } from "@/modules/answer/model";
 import { GetServerSideProps } from "next";
+import { renderAnswer } from "@/lib/richText";
 
 interface AnswerPageProps {
   answer: Answer;
+  answerHtml: string;
 }
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
@@ -28,6 +30,8 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
     return {
       props: {
         answer,
+        // Rendered here so the renderer and sanitiser stay out of the page bundle.
+        answerHtml: renderAnswer(answer.answer),
       },
     };
   } catch (error) {
@@ -38,8 +42,8 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
   }
 };
 
-const DynamicAnswerPage = ({ answer }: AnswerPageProps) => {
-  return <AnswerPage answer={answer} />;
+const DynamicAnswerPage = (props: AnswerPageProps) => {
+  return <AnswerPage {...props} />;
 };
 
 export default DynamicAnswerPage;

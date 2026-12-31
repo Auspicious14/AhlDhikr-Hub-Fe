@@ -1,16 +1,13 @@
-import React, { useEffect, useRef, useState } from "react";
-import { Source } from "@/modules/answer/model";
-import {
-  BookOpen,
-  Copy,
-  Share2,
-  Check,
-  ChevronDown,
-  ChevronUp,
-  ExternalLink,
-} from "lucide-react";
-import { Button } from "@/components/Button";
-import { SourceModal } from "./SourceModal";
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { Check, Copy, ExternalLink } from "lucide-react";
+import { toast } from "sonner";
+import { AiNotice, AnswerBody } from "@/components/AnswerBody";
+import { Button, buttonVariants } from "@/components/Button";
+import { Card } from "@/components/Card";
+import { SourceList } from "@/components/sources/SourceList";
+import { renderAnswer } from "@/lib/richText";
+import type { Source } from "@/modules/answer/model";
 
 interface StreamingAnswerProps {
   answer: string;
@@ -19,173 +16,49 @@ interface StreamingAnswerProps {
   slug: string | null;
 }
 
-const StreamingAnswer: React.FC<StreamingAnswerProps> = ({
-  answer,
-  sources,
-  isStreaming,
-  slug,
-}) => {
-  const [copied, setCopied] = React.useState(false);
-  const [showAllSources, setShowAllSources] = useState(false);
-  const [selectedSource, setSelectedSource] = useState<Source | null>(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const answerEndRef = useRef<HTMLDivElement>(null);
+const StreamingAnswer = ({ answer, sources, isStreaming, slug }: StreamingAnswerProps) => {
+  const [copied, setCopied] = useState(false);
 
-  // Auto-scroll to bottom as answer streams
-  useEffect(() => {
-    if (isStreaming && answerEndRef.current) {
-      answerEndRef.current.scrollIntoView({ behavior: "smooth" });
-    }
-  }, [answer, isStreaming]);
+  const html = useMemo(() => renderAnswer(answer), [answer]);
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(answer);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const handleShare = () => {
-    if (slug) {
-      const url = `${window.location.origin}/ask/${slug}`;
-      navigator.clipboard.writeText(url);
-      alert("Link copied to clipboard!");
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(answer);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error("Could not copy the answer.");
     }
   };
-
-  const displayedSources = showAllSources ? sources : sources.slice(0, 3);
-  const hasMoreSources = sources.length > 3;
-
-  const handleSourceClick = (source: Source) => {
-    setSelectedSource(source);
-    setIsModalOpen(true);
-  };
-
-  const closeModal = () => {
-    setIsModalOpen(false);
-    setSelectedSource(null);
-  };
-
-  if (!answer && sources.length === 0) {
-    return null;
-  }
 
   return (
-    <div className="space-y-6">
-      {answer && (
-        <div className="bg-emerald-500/5 border border-emerald-500/20 rounded-lg p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-gold-500">Answer</h3>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleCopy}
-                className="text-xs"
-              >
-                {copied ? (
-                  <>
-                    <Check className="mr-1 h-3 w-3" />
-                    Copied!
-                  </>
-                ) : (
-                  <>
-                    <Copy className="mr-1 h-3 w-3" />
-                    Copy
-                  </>
-                )}
-              </Button>
-              {slug && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleShare}
-                  className="text-xs"
-                >
-                  <Share2 className="mr-1 h-3 w-3" />
-                  Share
-                </Button>
-              )}
-            </div>
+    <div className="grid items-start gap-8 lg:grid-cols-12">
+      <Card padding="lg" className="lg:col-span-7" aria-busy={isStreaming}>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-2xl">Answer</h2>
+          <div className="flex gap-2">
+            <Button variant="secondary" size="sm" onClick={copy} disabled={!answer}>
+              {copied ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
+              {copied ? "Copied" : "Copy"}
+            </Button>
+            {slug && (
+              <Link href={`/ask/${slug}`} className={buttonVariants({ variant: "outline", size: "sm" })}>
+                <ExternalLink className="h-4 w-4" aria-hidden />
+                Open page
+              </Link>
+            )}
           </div>
-
-          <div className="prose prose-invert max-w-none">
-            <p className="text-beige-100 whitespace-pre-wrap leading-relaxed">
-              {answer}
-              {isStreaming && (
-                <span className="inline-block w-2 h-4 bg-gold-500 ml-1 animate-pulse" />
-              )}
-            </p>
-          </div>
-
-          <div ref={answerEndRef} />
         </div>
-      )}
-      {sources.length > 0 && (
-        <div className="bg-brand-dark/40 border border-emerald-500/20 rounded-lg p-6">
-          <h3 className="flex items-center text-lg font-semibold text-gold-500 mb-4">
-            <BookOpen className="mr-2 h-5 w-5" />
-            Sources ({sources.length})
-          </h3>
-          <div className="space-y-3">
-            {displayedSources.map((source, index) => (
-              <div
-                key={index}
-                className="p-4 bg-emerald-500/5 rounded-lg border border-emerald-500/10 hover:border-emerald-500/30 transition-colors cursor-pointer"
-                onClick={() => handleSourceClick(source)}
-              >
-                <div className="flex items-start gap-3">
-                  <span className="flex-shrink-0 w-7 h-7 bg-gold-500/20 text-gold-500 rounded-full flex items-center justify-center text-sm font-bold">
-                    {index + 1}
-                  </span>
-                  <div className="flex-1 space-y-2">
-                    <p className="text-gold-500 font-semibold text-sm">
-                      [{source.type}] {source.citation}
-                    </p>
-                    <p className="text-beige-100/90 leading-relaxed line-clamp-3">
-                      {source.text}
-                    </p>
-                    <div className="flex items-center gap-2 text-xs text-emerald-400">
-                      <span>Click to view full text</span>
-                      <ExternalLink className="h-3 w-3" />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
+        <AnswerBody html={html} streaming={isStreaming} />
+        {!isStreaming && (
+          <div className="mt-6 border-t border-line pt-4">
+            <AiNotice />
           </div>
-
-          {hasMoreSources && (
-            <div className="mt-4 text-center">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShowAllSources(!showAllSources)}
-                className="text-xs"
-              >
-                {showAllSources ? (
-                  <>
-                    <ChevronUp className="mr-1 h-3 w-3" />
-                    Show Less
-                  </>
-                ) : (
-                  <>
-                    <ChevronDown className="mr-1 h-3 w-3" />
-                    Show More ({sources.length - 3} more sources)
-                  </>
-                )}
-              </Button>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Answer Section */}
-
-      <SourceModal
-        source={selectedSource}
-        isOpen={isModalOpen}
-        onClose={closeModal}
-      />
+        )}
+      </Card>
+      <div className="lg:col-span-5">
+        <SourceList sources={sources} />
+      </div>
     </div>
   );
 };

@@ -22,18 +22,6 @@ const config: Config = {
         },
         danger: { DEFAULT: token("danger"), fg: token("on-danger") },
         ring: token("ring"),
-
-        // LEGACY: used by pages that are not redesigned yet. Delete with the last usage.
-        brand: { primary: "#1A5F3A", secondary: "#D4AF37", light: "#F5F0E6", dark: "#0F172A" },
-        emerald: {
-          50: "#F0FDF4", 100: "#DCFCE7", 200: "#BBF7D0", 300: "#86EFAC", 400: "#4ADE80",
-          500: "#1A5F3A", 600: "#166534", 700: "#15803D", 800: "#166534", 900: "#14532D",
-        },
-        gold: {
-          50: "#FEFCE8", 100: "#FEF9C3", 200: "#FEF08A", 300: "#FDE047", 400: "#FACC15",
-          500: "#D4AF37", 600: "#CA8A04", 700: "#A16207", 800: "#854D0E", 900: "#713F12",
-        },
-        beige: { DEFAULT: "#F5F0E6", 50: "#FEFDFB", 100: "#F5F0E6" },
       },
       fontFamily: {
         sans: ["var(--font-inter)", "system-ui", "sans-serif"],

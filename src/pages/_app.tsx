@@ -2,7 +2,7 @@ import "@/styles/globals.css";
 import type { AppProps } from "next/app";
 import { Amiri, Inter, Playfair_Display } from "next/font/google";
 import { useState } from "react";
-import { ThemeProvider } from "next-themes";
+import { ThemeProvider, useTheme } from "next-themes";
 import { Toaster } from "sonner";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { GlobalProvider } from "@/lib/GlobalProvider";
@@ -10,6 +10,11 @@ import { GlobalProvider } from "@/lib/GlobalProvider";
 const inter = Inter({ subsets: ["latin"] });
 const playfair = Playfair_Display({ subsets: ["latin"] });
 const amiri = Amiri({ subsets: ["arabic", "latin"], weight: ["400", "700"] });
+
+const ThemedToaster = () => {
+  const { resolvedTheme } = useTheme();
+  return <Toaster theme={resolvedTheme === "dark" ? "dark" : "light"} richColors position="top-center" />;
+};
 
 export default function App({ Component, pageProps }: AppProps) {
   const [queryClient] = useState(
@@ -35,7 +40,7 @@ export default function App({ Component, pageProps }: AppProps) {
       `}</style>
       <QueryClientProvider client={queryClient}>
         <GlobalProvider>
-          <Toaster richColors position="top-center" />
+          <ThemedToaster />
           <Component {...pageProps} />
         </GlobalProvider>
       </QueryClientProvider>

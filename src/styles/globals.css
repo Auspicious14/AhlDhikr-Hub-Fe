@@ -78,29 +78,38 @@
   }
 }
 
-/* LEGACY: used by the auth screens until they move to the shared components. */
+/* Model output is HTML we do not author, so it is styled by element. */
 @layer components {
-  .btn {
-    @apply inline-flex items-center justify-center rounded-button px-6 py-3 font-semibold transition-colors disabled:opacity-50;
+  .answer-body {
+    @apply space-y-4 text-lg leading-relaxed;
   }
 
-  .btn-primary {
-    @apply bg-primary text-primary-fg hover:bg-primary-hover;
+  .answer-body :is(h2, h3, h4) {
+    @apply pt-2 text-xl;
   }
 
-  .card {
-    @apply rounded-card border border-line bg-surface shadow-card dark:shadow-none;
+  .answer-body ul {
+    @apply list-disc space-y-2 ps-6;
   }
 
-  .input {
-    @apply w-full rounded-button border border-line-strong bg-surface px-4 py-3 text-fg placeholder:text-fg-muted;
+  .answer-body ol {
+    @apply list-decimal space-y-2 ps-6;
   }
 
-  .link {
-    @apply text-primary-text underline-offset-4 hover:underline;
+  .answer-body blockquote {
+    @apply border-s-2 border-accent ps-4 italic text-fg-muted;
   }
 
-  .gradient-bg {
-    @apply bg-canvas;
+  .answer-body a {
+    @apply text-primary-text underline underline-offset-4;
+  }
+
+  .answer-body .citation {
+    @apply text-base font-semibold text-accent-text;
+  }
+
+  .answer-body-streaming > :last-child::after {
+    content: "";
+    @apply ms-1 inline-block h-4 w-2 animate-pulse bg-accent align-middle;
   }
 }
