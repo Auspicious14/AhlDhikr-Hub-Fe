@@ -1,19 +1,11 @@
-import { useTheme } from 'next-themes';
-import { useSettings } from '../context';
+import { useThemeToggle } from '@/hooks/useThemeToggle';
 import { Switch } from '@headlessui/react';
 import { Sun, Moon } from 'lucide-react';
 
 const DarkModeToggle = () => {
-  const { theme, setTheme } = useTheme();
-  const { isMounted } = useSettings();
+  const { mounted, isDark: isDarkMode, toggle: toggleTheme } = useThemeToggle();
 
-  if (!isMounted) return null;
-
-  const isDarkMode = theme === 'dark';
-
-  const toggleTheme = () => {
-    setTheme(isDarkMode ? 'light' : 'dark');
-  };
+  if (!mounted) return null;
 
   return (
     <div className="flex items-center justify-between bg-brand-dark/50 border border-emerald-500/20 p-4 rounded-lg">
