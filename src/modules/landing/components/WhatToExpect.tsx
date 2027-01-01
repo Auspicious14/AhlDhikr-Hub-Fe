@@ -4,7 +4,7 @@ const POINTS = [
   { icon: BookMarked, title: "Sources shown", text: "Passages used for an answer are listed beside it." },
   { icon: ListChecks, title: "Check for yourself", text: "Open any source and read its text in full." },
   { icon: HelpCircle, title: "Gaps admitted", text: "When the sources do not settle a question, the answer should say so." },
-  { icon: Bot, title: "Not a fatwa", text: "Answers are AI-written. Take rulings to a qualified scholar." },
+  { icon: Bot, title: "Written by AI", text: "Answers are built from the cited passages. A personal case, such as a divorce, still needs a scholar." },
 ];
 
 const WhatToExpect = () => (
