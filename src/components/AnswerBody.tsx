@@ -10,7 +10,7 @@ export const AnswerBody = ({ html, streaming }: { html: string; streaming?: bool
 
 export const AiNotice = () => (
   <p className="text-sm text-fg-muted">
-    This answer was written by AI from the cited sources and can be wrong. Check the sources, and ask a
-    qualified scholar about rulings.
+    Written by AI from the Quran, hadith and tafsir passages cited here. Open any source to read it in
+    full. For a ruling on your own case, such as a divorce or an inheritance, ask a scholar.
   </p>
 );

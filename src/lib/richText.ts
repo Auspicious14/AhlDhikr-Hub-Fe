@@ -15,6 +15,6 @@ const OPTIONS: sanitizeHtml.IOptions = {
 export const renderAnswer = (source: string): string => {
   const html = marked.parse(source, { async: false }) as string;
   const clean = sanitizeHtml(html, OPTIONS);
-  // Highlight inline citations such as [Source: ...].
-  return clean.replace(/\[Source:[^\]<>]*\]/g, (m) => `<span class="citation">${m}</span>`);
+  // Highlight inline citations such as [2]. Older answers use [Source: ...].
+  return clean.replace(/\[(?:\d+|Source:[^\]<>]*)\]/g, (m) => `<span class="citation">${m}</span>`);
 };
