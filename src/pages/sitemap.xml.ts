@@ -1,28 +1,19 @@
 import { GetServerSideProps } from 'next';
 
-// Mock data for dynamic pages
-const mockDynamicPages = [
-  'ruling-on-fasting-day-of-arafah',
-  'importance-of-dhul-hijjah',
-  'combining-intentions-for-fasts',
-];
-
-const generateSitemap = (pages: string[]) => {
-  const baseUrl = 'https://ahldhikr-hub.com';
+const generateSitemap = () => {
+  const baseUrl = 'https://ahl-dhikr-hub.vercel.app';
   const staticPages = [
     '',
     '/ask',
-    '/my-dhikr',
-    '/settings',
     '/about',
+    '/contact',
     '/privacy',
+    '/terms',
   ];
-
-  const allPages = [...staticPages, ...pages.map(slug => `/ask/${slug}`)];
 
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  ${allPages
+  ${staticPages
     .map(url => `
     <url>
       <loc>${baseUrl}${url}</loc>
@@ -38,9 +29,7 @@ const generateSitemap = (pages: string[]) => {
 };
 
 export const getServerSideProps: GetServerSideProps = async ({ res }) => {
-  // In a real application, you would fetch these from a database
-  const dynamicPages = mockDynamicPages;
-  const sitemap = generateSitemap(dynamicPages);
+  const sitemap = generateSitemap();
 
   res.setHeader('Content-Type', 'text/xml');
   res.write(sitemap);
