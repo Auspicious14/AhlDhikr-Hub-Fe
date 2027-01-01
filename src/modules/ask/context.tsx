@@ -66,6 +66,11 @@ export const AskProvider = ({ children }: { children: ReactNode }) => {
       case "answer-chunk":
         setAnswer((prev) => prev + event.data.chunk);
         break;
+      case "answer":
+        // The finished text, with its sources in their final order.
+        setAnswer(event.data.answer);
+        setSources(event.data.sources || []);
+        break;
       case "done":
         setIsStreaming(false);
         setSlug(event.data.slug);
