@@ -5,6 +5,7 @@ import * as Yup from "yup";
 import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
 import { controlClass } from "@/components/Input";
+import { apiClient } from "@/lib/apiClient";
 import { cn } from "@/lib/cn";
 import { useAsk } from "../context";
 
@@ -16,6 +17,11 @@ const QuestionSchema = Yup.object().shape({
     .min(15, "Your question is too short. Please provide more detail.")
     .required("Please enter your question."),
 });
+
+/** The search databases sleep when the site is quiet, so wake them while the visitor types. */
+const wakeSearch = () => {
+  fetch(apiClient.getUri({ url: "/warm-up" })).catch(() => {});
+};
 
 const QuestionForm = () => {
   const { askQuestionStream, isThinking, isStreaming, sources, answer, error, slug } = useAsk();
@@ -42,6 +48,7 @@ const QuestionForm = () => {
                   id="question"
                   name="question"
                   rows={4}
+                  onFocus={wakeSearch}
                   aria-invalid={invalid}
                   aria-describedby={invalid ? "question-error" : undefined}
                   className={cn(controlClass, "py-3")}
