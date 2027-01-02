@@ -30,6 +30,13 @@ const AboutPage = () => (
           sahih or hasan, and show who graded them.
         </li>
         <li>
+          <strong>Hadith explanations:</strong> hadiths graded sahih or hasan, with their explanations, from{" "}
+          <a href="https://hadeethenc.com/en/home" target="_blank" rel="noopener noreferrer" className={LINK}>
+            HadeethEnc.com
+          </a>
+          .
+        </li>
+        <li>
           <strong>Tafsir:</strong> Tafsir Ibn Kathir in English.
         </li>
         <li>
